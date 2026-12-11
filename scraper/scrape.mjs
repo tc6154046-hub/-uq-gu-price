@@ -11,6 +11,7 @@ const DATA = path.join(ROOT, 'data');
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // e.g. ONLY=uq-tw for debugging
 const MAX_LISTINGS = Number(process.env.MAX_LISTINGS || 40);
+const SITE_MINUTES = Number(process.env.SITE_MINUTES || 25); // time budget per site
 
 const SITES = [
   {
@@ -78,11 +79,11 @@ async function collectListing(page, site, url, bag) {
     img: a.querySelector('img')?.currentSrc || a.querySelector('img')?.src || '',
   })));
   let stable = 0, last = 0;
-  for (let i = 0; i < 80 && stable < 3; i++) {
+  for (let i = 0; i < 30 && stable < 2; i++) {
     for (const c of await grab()) bag.set(c.href, c);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.getByRole('button', { name: /もっと見る|顯示更多|查看更多|載入更多|More/ }).first().click({ timeout: 800 }).catch(() => {});
-    await sleep(1500);
+    await sleep(1200);
     stable = bag.size === last ? stable + 1 : 0;
     last = bag.size;
   }
@@ -93,10 +94,12 @@ async function scrapeSite(browser, site) {
   const ctx = await browser.newContext({ locale: site.side === 'jp' ? 'ja-JP' : 'zh-TW', viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
   const cats = await discover(page, site);
-  const listings = [...cats.map(p => site.origin + p), ...site.seeds.map(q => site.origin + site.search(q))].slice(0, MAX_LISTINGS + site.seeds.length);
+  const listings = [...cats.map(p => site.origin + p), ...site.seeds.map(q => site.origin + site.search(q))].slice(0, MAX_LISTINGS);
+  const deadline = Date.now() + SITE_MINUTES * 60000;
   console.log(`[${site.id}] ${cats.length} categories found, ${listings.length} listings to read`);
   const bag = new Map();
   for (const url of listings) {
+    if (Date.now() > deadline) { console.warn(`[${site.id}] time budget used, skipping the rest`); break; }
     const before = bag.size;
     try { await collectListing(page, site, url, bag); } catch (e) { console.warn(`[${site.id}] ${url}: ${e.message}`); }
     console.log(`[${site.id}] ${url} +${bag.size - before} (total ${bag.size})`);
@@ -117,6 +120,8 @@ async function scrapeSite(browser, site) {
     }).filter(Boolean);
   }
   console.log(`[${site.id}] ${raw.length} cards, ${items.length} parsed`);
+  for (const c of raw.slice(0, 2)) console.log(`[${site.id}] sample card`, JSON.stringify(c).slice(0, 400));
+  for (const it of items.slice(0, 3)) console.log(`[${site.id}] sample item`, JSON.stringify(it).slice(0, 300));
   return items;
 }
 

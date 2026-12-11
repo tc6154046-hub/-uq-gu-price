@@ -9,6 +9,10 @@ on:
         description: "Only these sites, comma separated (uq-jp,gu-jp,uq-tw,gu-tw). Empty = all"
         required: false
         default: ""
+      max_listings:
+        description: "Max listing pages per site"
+        required: false
+        default: "40"
   push:
     branches: [main]
     paths: ["site/**", ".github/workflows/daily.yml"]
@@ -39,6 +43,7 @@ jobs:
         run: npm run scrape
         env:
           ONLY: ${{ github.event.inputs.only }}
+          MAX_LISTINGS: ${{ github.event.inputs.max_listings || '40' }}
       - name: Save data
         run: |
           git config user.name "price-bot"
