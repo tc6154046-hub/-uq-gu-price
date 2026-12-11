@@ -1,8 +1,9 @@
 name: Daily prices
 
 on:
-  schedule:
-    - cron: "0 1 * * *"   # 09:00 Taiwan time
+  # Daily schedule paused: the official sites and the Bank of Taiwan block requests from GitHub's servers.
+  # schedule:
+  #   - cron: "0 1 * * *"   # 09:00 Taiwan time
   workflow_dispatch:
     inputs:
       only:
