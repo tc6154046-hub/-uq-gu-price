@@ -66,7 +66,7 @@ function renderList() {
   $('status').textContent = `${list.length.toLocaleString()} 件商品` + (META.updated ? `，資料日期 ${META.updated}` : '');
   $('grid').innerHTML = list.slice(0, shown).map(x => `
     <li class="card"><a href="#p-${esc(x.key)}">
-      <div class="ph">${x.img ? `<img loading="lazy" src="${esc(x.img)}" alt="">` : ''}<span class="tag ${esc(x.h.brand)}">${x.h.brand === 'uq' ? 'UNIQLO' : 'GU'}</span>${x.sale ? '<span class="sale">特價</span>' : ''}</div>
+      <div class="ph">${x.img ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(x.img)}" alt="" onerror="this.remove()">` : ''}<span class="tag ${esc(x.h.brand)}">${x.h.brand === 'uq' ? 'UNIQLO' : 'GU'}</span>${x.sale ? '<span class="sale">特價</span>' : ''}</div>
       <div class="nm">${esc(x.name)}</div>
       <div class="pr">
         ${x.tw ? `<span>台灣</span><span class="num">${ntd(x.tw[1])}</span>` : ''}
@@ -113,7 +113,7 @@ function renderDetail(key) {
     ...(h.jp?.pts || []).map(p => [p[0], '日本', `${yen(p[1])} ≈ ${ntd(conv(p[1], rateOn(p[0])))}`])].sort((a, b) => b[0].localeCompare(a[0]));
   v.innerHTML = `<a class="back" href="#">← 回到列表</a>
   <div class="dt">
-    <div class="ph">${x.img ? `<img src="${esc(x.img)}" alt="">` : ''}<span class="tag ${esc(h.brand)}">${h.brand === 'uq' ? 'UNIQLO' : 'GU'}</span></div>
+    <div class="ph">${x.img ? `<img referrerpolicy="no-referrer" src="${esc(x.img)}" alt="" onerror="this.remove()">` : ''}<span class="tag ${esc(h.brand)}">${h.brand === 'uq' ? 'UNIQLO' : 'GU'}</span></div>
     <div>
       <h1>${esc(x.name)}</h1>
       <p class="code">商品編號 ${esc(h.code)}${h.jp?.name && h.tw?.name ? `・日本名稱：${esc(h.jp.name)}` : ''}</p>
