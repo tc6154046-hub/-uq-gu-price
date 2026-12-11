@@ -1,0 +1,70 @@
+name: Daily prices
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 09:00 Taiwan time
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these sites, comma separated (uq-jp,gu-jp,uq-tw,gu-tw). Empty = all"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/daily.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-prices
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Collect prices
+        run: npm run scrape
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+      - name: Save data
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Prices $(TZ=Asia/Taipei date +%F)"
+          git push
+
+  deploy:
+    needs: [scrape]
+    if: always() && (needs.scrape.result == 'success' || needs.scrape.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          mkdir -p _site
+          cp -r site/* _site/
+          cp -r data _site/data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4

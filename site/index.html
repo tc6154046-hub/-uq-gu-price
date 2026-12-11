@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GU・UNIQLO 台日比價</title>
+<meta name="description" content="每天記錄 UNIQLO 與 GU 台灣、日本官網價格，查看每件商品的歷史價格與台日價差。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#">台日比價<small>GU・UNIQLO</small></a>
+    <input id="q" type="search" placeholder="搜尋商品名稱或商品編號" aria-label="搜尋商品">
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="list-view">
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="品牌">
+        <button data-brand="all" class="on">全部</button><button data-brand="uq">UNIQLO</button><button data-brand="gu">GU</button>
+      </div>
+      <select id="filter" aria-label="篩選">
+        <option value="both">台日都有賣</option>
+        <option value="cheaper">日本比較便宜</option>
+        <option value="sale">特價中</option>
+        <option value="all">全部商品</option>
+      </select>
+      <select id="sort" aria-label="排序">
+        <option value="pct">日本省最多（%）</option>
+        <option value="amt">日本省最多（金額）</option>
+        <option value="tw">台灣價格低到高</option>
+        <option value="drop">最近降價</option>
+      </select>
+      <details class="opts">
+        <summary>匯率與免稅</summary>
+        <label>1 日圓 = <input id="rate" type="number" step="0.0001" min="0"> 台幣</label>
+        <label class="chk"><input id="tax" type="checkbox"> 日本價扣掉 10% 消費稅（免稅）</label>
+        <label>刷卡手續費 <input id="fee" type="number" step="0.1" min="0" value="0"> %</label>
+        <p class="hint" id="rate-note"></p>
+      </details>
+    </div>
+    <p class="status" id="status">載入中…</p>
+    <ul class="grid" id="grid"></ul>
+    <button id="more" class="more" hidden>顯示更多</button>
+  </section>
+
+  <section id="detail-view" hidden></section>
+</main>
+
+<footer class="wrap foot">
+  <p>價格每天從 UNIQLO、GU 的台灣與日本官網自動記錄，匯率用臺灣銀行日圓即期賣出。歷史從開始記錄那天起累積。日本價已含 10% 消費稅。實際價格以官網為準。</p>
+  <p id="updated"></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

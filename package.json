@@ -1,0 +1,12 @@
+{
+  "name": "uq-gu-price",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scrape": "node scraper/scrape.mjs",
+    "test": "node --test scraper/"
+  },
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}
