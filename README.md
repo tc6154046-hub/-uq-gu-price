@@ -17,3 +17,11 @@ npx playwright install chromium
 npm test
 ONLY=uq-tw npm run scrape
 ```
+
+## 在自己的電腦每天跑
+
+官網會擋 GitHub 的伺服器，所以抓價改在自己的電腦上跑，跑完把 `data/` 推上 GitHub，Pages 會自動更新網站。
+
+1. 安裝 Node.js 20 以上和 Git，clone 這個 repo。
+2. `npm install`，再 `npx playwright install chromium`（有裝 Google Chrome 的話可以設 `BROWSER_CHANNEL=chrome` 改用它）。
+3. 每天執行一次 `./run-daily.sh`（macOS/Linux，用 cron 或 launchd）或 `run-daily.ps1`（Windows，用「工作排程器」）。

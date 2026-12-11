@@ -149,7 +149,8 @@ async function main() {
   if (rate?.spotSell) rates[today] = rate;
   console.log('JPY rate', rate);
 
-  const browser = await chromium.launch();
+  // On a personal computer, BROWSER_CHANNEL=chrome uses the installed Google Chrome; HEADFUL=1 shows the window.
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined, headless: !process.env.HEADFUL });
   const counts = {};
   for (const site of SITES) {
     if (ONLY && !ONLY.includes(site.id)) continue;
