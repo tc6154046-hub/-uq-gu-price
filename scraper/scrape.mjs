@@ -70,7 +70,11 @@ async function discover(page, site) {
 async function collectListing(page, site, url, bag) {
   const sel = site.kind === 'jp' ? 'a[href*="/products/E"]' : 'a[href*="product-detail.html?productCode="]';
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  try { await page.waitForSelector(sel, { timeout: 25000 }); } catch { return 0; }
+  try { await page.waitForSelector(sel, { timeout: 25000 }); } catch {
+    const info = await page.evaluate(() => ({ t: document.title, b: (document.body?.innerText || '').slice(0, 200).replace(/\s+/g, ' ') })).catch(() => ({}));
+    console.warn(`[${site.id}] no product cards on ${url} — title: ${info.t} — text: ${info.b}`);
+    return 0;
+  }
   const grab = () => page.$$eval(sel, as => as.map(a => ({
     href: a.getAttribute('href'),
     label: a.getAttribute('aria-label') || '',
@@ -128,7 +132,10 @@ async function scrapeSite(browser, site) {
 async function fetchRate() {
   try {
     const res = await fetch('https://rate.bot.com.tw/xrt/flcsv/0/day');
-    return parseBotCsv(await res.text());
+    const txt = await res.text();
+    const r = parseBotCsv(txt);
+    if (!r) console.warn('rate: HTTP', res.status, txt.slice(0, 200).replace(/\s+/g, ' '));
+    return r;
   } catch (e) { console.warn('rate:', e.message); return null; }
 }
 
