@@ -4,9 +4,10 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseJpCard, parseTwCard, parseBotCsv, mergeDay, collapseJp } from './parse.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; // e.g. ONLY=uq-tw for debugging
